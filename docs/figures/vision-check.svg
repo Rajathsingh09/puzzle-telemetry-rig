@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 425" font-family="Segoe UI, Arial, sans-serif" fill="#1b1a17" role="img" aria-labelledby="visionTitle visionDesc">
+<title id="visionTitle">What counts as a solved T?</title>
+<desc id="visionDesc">Three synthetic verification tests. The first two pass. A lopsided T fails with 83 percent overlap.</desc>
+<rect width="1080" height="425" fill="#f5eedd"/>
+<text x="30" y="48" font-size="29" font-weight="700">What counts as solved?</text>
+<text x="1050" y="47" text-anchor="end" font-size="20">Minimum overlap   85%</text>
+<g transform="translate(30 76)"><rect width="320" height="240" rx="6" fill="#805944"/>
+<polygon fill="#fffdfa" points="56,92 45,116 73,130 48,181 75,194 99,143 101,141 127,154 138,130"/>
+<text y="276" font-size="23" font-weight="700">Rotated T</text><text y="310" fill="#1f4fd8" font-size="21">96.6% overlap · Solved</text></g>
+<g transform="translate(380 76)"><rect width="320" height="240" rx="6" fill="#805944"/>
+<polygon fill="#fffdfa" points="190,150 190,225 300,225 300,150"/>
+<polygon fill="#fffdfa" points="57,47 50,72 77,79 79,81 64,136 93,144 107,90 109,88 137,96 144,71"/>
+<text y="276" font-size="23" font-weight="700">Larger object nearby</text><text y="310" fill="#1f4fd8" font-size="21">97.2% overlap · Solved</text></g>
+<g transform="translate(730 76)"><rect width="320" height="240" rx="6" fill="#805944"/>
+<polygon fill="#fffdfa" points="123,78 123,104 145,105 145,162 175,162 175,105 213,104 213,78"/>
+<text y="276" font-size="23" font-weight="700">Shifted top bar</text><text y="310" fill="#ac3800" font-size="21">83.0% overlap · Keep playing</text></g>
+</svg>

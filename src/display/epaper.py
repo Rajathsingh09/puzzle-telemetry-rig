@@ -1,14 +1,6 @@
-"""MH-ET Live 2.9" e-paper wrapper (SSD1680 panel, Waveshare epd2in9_V2 driver).
+"""Legacy display module. Its wiring conflicts with the active sensor pins.
 
-Falls back to console output when the driver or panel is missing, so the
-state machine is testable with buttons alone — wire the display later.
-
-Wiring (docs/wiring.md §5) matches the Waveshare defaults baked into
-epdconfig.py: RST=17, DC=25, CS=8, BUSY=24, SPI0. If test T5 only works
-with the legacy driver (older IL3820 batch, wiring.md §7), change the
-import below from epd2in9_V2 to epd2in9.
-
-Note: a full e-paper refresh takes ~2 s — that is normal, not a hang.
+The current rig uses the SH1106 OLED in oled.py. Leave this module disconnected.
 """
 
 import logging

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" role="img" aria-labelledby="rigTitle rigDesc" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="rigTitle">Puzzle Telemetry Rig</title>
+  <desc id="rigDesc">Isometric print of a brown puzzle board with a large white T. A camera hangs from a gantry above the board, two ultrasonic sensors send orange waves from the front edges, and three small figures pass, start and take over.</desc>
+  <rect width="1600" height="860" fill="#F4EDDC"/>
+
+  <!-- board -->
+  <polygon points="790,350 1174,574 886,742 502,518" fill="#1B1A17" opacity="0.12"/>
+  <polygon points="472,468 856,692 856,716 472,492" fill="#6B4423" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="1144,524 856,692 856,716 1144,548" fill="#55351A" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="760,300 1144,524 856,692 472,468" fill="#8A5A33" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- white T and piece seams -->
+  <polygon points="779,356 1048,513 971,558 875,502 731,586 654,541 798,457 702,401" fill="#FFFFFF" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#1B1A17" stroke-width="2" opacity="0.35">
+    <line x1="798" y1="457" x2="952" y2="457"/>
+    <line x1="990" y1="479" x2="875" y2="502"/>
+    <line x1="722" y1="502" x2="837" y2="524"/>
+  </g>
+
+  <!-- display and button -->
+  <polygon points="779,602 827,630 803,650 755,622" fill="#1B1A17"/>
+  <line x1="776" y1="613" x2="806" y2="631" stroke="#1F4FD8" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="856" cy="656" rx="22" ry="13" fill="#1B1A17"/>
+  <ellipse cx="856" cy="648" rx="22" ry="13" fill="#F26A1B" stroke="#1B1A17" stroke-width="2.5"/>
+
+  <!-- camera view -->
+  <polygon points="808,196 472,468 856,692 1144,524" fill="#1F4FD8" opacity="0.10"/>
+  <g stroke="#1F4FD8" stroke-width="2" stroke-dasharray="6 8" fill="none">
+    <line x1="808" y1="196" x2="472" y2="468"/>
+    <line x1="808" y1="196" x2="856" y2="692"/>
+    <line x1="808" y1="196" x2="1144" y2="524"/>
+    <line x1="808" y1="196" x2="760" y2="300"/>
+  </g>
+
+  <!-- gantry and camera -->
+  <path d="M472 468 V132 L1144 188 V524" fill="none" stroke="#1B1A17" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="780" y="146" width="56" height="32" rx="5" fill="#1B1A17"/>
+  <polygon points="796,178 820,178 828,198 788,198" fill="#1F4FD8" stroke="#1B1A17" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="826" cy="156" r="4" fill="#F26A1B"/>
+
+  <!-- ultrasonic sensors -->
+  <polygon points="642,567 686,593 686,629 642,603" fill="#1F4FD8" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="655" cy="592" r="7" fill="#F4EDDC" stroke="#1B1A17" stroke-width="2.5"/>
+  <circle cx="673" cy="603" r="7" fill="#F4EDDC" stroke="#1B1A17" stroke-width="2.5"/>
+  <polygon points="1022,595 978,621 978,657 1022,631" fill="#1F4FD8" stroke="#1B1A17" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="1009" cy="620" r="7" fill="#F4EDDC" stroke="#1B1A17" stroke-width="2.5"/>
+  <circle cx="991" cy="631" r="7" fill="#F4EDDC" stroke="#1B1A17" stroke-width="2.5"/>
+  <g fill="none" stroke="#F26A1B" stroke-width="6" stroke-linecap="round">
+    <path d="M604 600 A60 60 0 0 0 634 652"/>
+    <path d="M564 600 A100 100 0 0 0 614 687" opacity="0.7"/>
+    <path d="M524 600 A140 140 0 0 0 594 721" opacity="0.4"/>
+    <path d="M1060 628 A60 60 0 0 1 1030 680"/>
+    <path d="M1100 628 A100 100 0 0 1 1050 715" opacity="0.7"/>
+    <path d="M1140 628 A140 140 0 0 1 1070 749" opacity="0.4"/>
+  </g>
+
+  <!-- three visitors -->
+  <g fill="none" stroke="#1B1A17" stroke-width="3">
+    <circle cx="140" cy="600" r="16"/>
+    <path d="M114 670 Q114 622 140 622 Q166 622 166 670 Z"/>
+    <path d="M190 640 H240 M196 660 H232" stroke-dasharray="8 8" stroke-linecap="round"/>
+  </g>
+  <g fill="#1F4FD8">
+    <circle cx="300" cy="660" r="16"/>
+    <path d="M274 730 Q274 682 300 682 Q326 682 326 730 Z"/>
+  </g>
+  <g fill="#F26A1B">
+    <circle cx="430" cy="630" r="16"/>
+    <path d="M404 700 Q404 652 430 652 Q456 652 456 700 Z"/>
+  </g>
+
+  <!-- words -->
+  <g fill="#1B1A17" font-size="52" font-weight="800" letter-spacing="2">
+    <text x="80" y="120">PUZZLE</text>
+    <text x="80" y="180">TELEMETRY</text>
+    <text x="80" y="240">RIG</text>
+  </g>
+  <rect x="80" y="262" width="90" height="8" fill="#F26A1B"/>
+  <g fill="#1B1A17" font-size="23">
+    <text x="140" y="702" text-anchor="middle">passes</text>
+    <text x="430" y="732" text-anchor="middle">takes over</text>
+    <text x="300" y="762" text-anchor="middle">starts</text>
+    <text x="912" y="106">overhead camera</text>
+    <text x="1165" y="705">ultrasonic pair</text>
+    <text x="856" y="780" text-anchor="middle">button</text>
+  </g>
+  <g stroke="#1B1A17" stroke-width="2">
+    <line x1="838" y1="146" x2="904" y2="112"/>
+    <line x1="856" y1="724" x2="856" y2="756"/>
+  </g>
+</svg>

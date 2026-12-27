@@ -1,7 +1,6 @@
-"""Optional TM1637 display; no GPIO is opened until explicitly enabled.
+"""Session display controller for the active SH1106 and legacy TM1637.
 
-Use only after confirming the controller, BCM wiring, and 3.3 V-safe signals.
-The renderer is hardware-independent and uses the dashboard session clock.
+The old TM1637 pin assignment conflicts with the current first sensor.
 """
 
 import threading
@@ -50,7 +49,9 @@ class SessionDisplayRenderer:
             # underneath; the display flashes why, then returns to the time.
             lowered = message.lower()
             if state == 'running' and age < self.notice_s:
-                if 'incomplete' in lowered:
+                if 'next player' in lowered:
+                    text, colon, mode = ('NEXT' if int(age / 0.6) % 2 == 0 else 'PLAY'), False, 'handoff'
+                elif 'incomplete' in lowered:
                     text, colon, mode = ('NOT ' if int(age / 0.6) % 2 == 0 else 'DONE'), False, 'notice'
                 elif any(word in lowered for word in ('fail', 'error', 'not ready', 'cannot')):
                     text, colon, mode = 'ERR ', False, 'notice'
@@ -142,8 +143,17 @@ class SessionDisplay:
     def __init__(self, settings, session_status, result_hold_s=20):
         self.settings = settings
         self.session_status = session_status
-        self.renderer = SessionDisplayRenderer(settings.get('scroll_step_s', 0.3), result_hold_s,
-                                               settings.get('notice_s', 2.4))
+        self.controller = settings.get('type', 'tm1637').lower()
+        if self.controller == 'sh1106':
+            from display.oled import OLEDSessionRenderer
+            self.renderer = OLEDSessionRenderer(
+                result_hold_s,
+                settings.get('notice_s', 2.4),
+                settings.get('flip', False),
+            )
+        else:
+            self.renderer = SessionDisplayRenderer(settings.get('scroll_step_s', 0.3), result_hold_s,
+                                                   settings.get('notice_s', 2.4))
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._thread = None
@@ -167,10 +177,20 @@ class SessionDisplay:
             elif enabled:
                 try:
                     if driver is None and now >= retry_at:
-                        driver = TM1637(settings['clk'], settings['dio'], settings.get('brightness', 2))
+                        if self.controller == 'sh1106':
+                            from display.oled import SH1106OLED
+                            driver = SH1106OLED(
+                                settings.get('i2c_bus', 1),
+                                settings.get('address', 0x3c),
+                                settings.get('contrast', 0x7f),
+                            )
+                        elif self.controller == 'tm1637':
+                            driver = TM1637(settings['clk'], settings['dio'], settings.get('brightness', 2))
+                        else:
+                            raise ValueError(f"Unsupported display type: {self.controller}")
                     if driver is not None:
-                        driver.show(frame['segments'])
-                        status = {'state': 'connected', 'message': 'Display acknowledged'}
+                        driver.show(frame['buffer'] if self.controller == 'sh1106' else frame['segments'])
+                        status = {'state': 'connected', 'message': f'{self.controller.upper()} display connected'}
                     else:
                         status = {'state': 'error', 'message': 'Display unavailable; retrying'}
                 except Exception as exc:
@@ -180,11 +200,15 @@ class SessionDisplay:
                         driver = None
                     retry_at = now + 5
             with self._lock:
-                self._status = {**status, **frame}
+                public_frame = {key: value for key, value in frame.items() if key != 'buffer'}
+                self._status = {**status, **public_frame}
             self._stop.wait(0.1)
         if driver is not None:
             try:
-                driver.show([0, 0, 0, 0])
+                if self.controller == 'sh1106':
+                    driver.clear()
+                else:
+                    driver.show([0, 0, 0, 0])
             except Exception:
                 pass
             finally:

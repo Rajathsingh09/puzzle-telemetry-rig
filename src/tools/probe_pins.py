@@ -17,12 +17,12 @@ import time
 
 from gpiozero import Button, DistanceSensor
 
-# Confirmed (trigger, echo) pairs from the current bench wiring:
-#   sensor 1: GPIO20 -> GPIO21 (physical pins 38 -> 40)
-#   sensor 2: GPIO6 -> GPIO27
+# Confirmed (trigger, echo) pairs from the current soldered wiring:
+#   sensor 1: GPIO23 -> GPIO24 (physical pins 16 -> 18)
+#   sensor 2: GPIO17 -> GPIO27 (physical pins 11 -> 13)
 CANDIDATES = {
-    "sensor 1": [(20, 21)],
-    "sensor 2": [(6, 27)],
+    "sensor 1": [(23, 24)],
+    "sensor 2": [(17, 27)],
 }
 
 SWITCH_CANDIDATES = (7,)  # BCM7 (physical pin 26); COM uses GND on physical pin 20
@@ -77,7 +77,7 @@ def probe_switch() -> None:
 
 
 if __name__ == "__main__":
-    print("PIN PROBE — puzzle rig bench wiring (20 Aug 2026)")
+    print("PIN PROBE — puzzle rig dual-sensor wiring (22 Oct 2026)")
     probe_sonars()
     probe_switch()
     print("\nDone. Paste this whole output back to Claude.")

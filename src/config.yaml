@@ -1,17 +1,14 @@
-# Puzzle Telemetry Rig — ALL tunables live here. Never hardcode these in code.
-# Pins are BCM GPIO numbers. Wiring source of truth: docs/wiring.md (rev 4, 16 Sep 2026)
-#
-# REV 4: S1 on GPIO20/21, switch on GPIO7, TM1637 on GPIO23/24.
-# Sensor 2 pins remain reserved. Known-distance S1 validation is pending.
+# Puzzle Telemetry Rig | BCM numbering. See docs/wiring.md.
+# Dual distance sensors, limit switch and a dedicated I2C OLED.
 
 sensors:
-  enabled: [1]           # Only Sensor 1 is physically connected (11 Sep 2026)
+  enabled: [1, 2]
 
 pins:
-  sensor1_trigger: 20    # physical pin 38 (even-numbered header column)
-  sensor1_echo: 21       # physical pin 40, via 2.2 kOhm + 3.3 kOhm divider
-  sensor2_trigger: 6     # physical pin 31
-  sensor2_echo: 27       # physical pin 13, via 1 kOhm + 2 kOhm divider
+  sensor1_trigger: 23    # physical pin 16; direct to S1 TRIG
+  sensor1_echo: 24       # physical pin 18; S1 ECHO through voltage divider
+  sensor2_trigger: 17    # physical pin 11; direct to S2 TRIG
+  sensor2_echo: 27       # physical pin 13; S2 ECHO through voltage divider
   limit_switch: 7        # physical pin 26; switch closes to GND on physical pin 20
 
 sensor_test:
@@ -22,15 +19,22 @@ sensor_test:
   switch_bounce_s: 0.05    # debounce for the GPIO7 limit switch
 
 session:
-  approach_cm: 80        # person-near distance threshold
+  approach_cm: 80        # provisional threshold; replace after real start-distance calibration
   approach_hold_s: 1.0   # require sustained proximity before recording approach_ts
-  approach_reset_s: 10   # wait this long away from the table before recording a new approach
-  near_timeout_s: 60     # expire an unused approach after this long
-  result_hold_s: 20      # for the future e-paper display; the dashboard shows the result until the next press
-  safety_timeout_s: 300  # auto-end a session with no successful stop (5 min) -> saved as completed=abandoned
+  approach_reset_s: 10   # after this long clear, save a non-engaged pass-by and allow the next approach
+  pre_start_window_s: 5  # distance window summarised when the visitor presses START
+  handoff_hold_s: 2.0    # hold the limit switch this long to pass to the next player
+  result_hold_s: 20      # result display interval
+  safety_timeout_s: 600  # benchmark; hard limit only when camera activity extension is disabled
+  presence_timeout_s: 30  # abandon after no sensor presence AND no puzzle-area activity
+  presence_sample_max_age_s: 3  # stale or faulty readings pause the absence countdown
+
+sensor_layout:
+  spacing_cm: 58.42      # 23 inches, centre-to-centre
+  zone_width_cm: 76.20   # 30 inches, left edge to right edge
 
 features:
-  camera: false          # Milestone C — hand tracking
+  camera: false          # Legacy hand tracking flag. Board motion uses camera_activity below.
 
 camera:
   index: 0               # Logitech Brio 100 = /dev/video0 (confirmed 17 Aug 2026)
@@ -38,38 +42,60 @@ camera:
   height: 480
   fps: 5
 
+camera_activity:
+  enabled: true
+  auto_finish: true
+  continue_while_active: true  # 600 s becomes a benchmark while engagement continues
+  roi: [0.05, 0.05, 0.95, 0.95]  # normalised puzzle area; no visitor placement rule
+  sample_interval_s: 0.2
+  max_frame_age_s: 2
+  warmup_s: 2
+  pixel_threshold: 20
+  min_motion_ratio: 0.004
+  scene_change_ratio: 0.65
+  start_window_s: 3
+  start_motion_samples: 5  # minimum count of qualifying white-piece movement samples
+  start_min_span_s: 1.4     # span between the first and last samples
+  start_max_gap_s: 0.45     # tolerate an occasional dropped sample, not separate nudges
+  min_piece_change_ratio: 0.0007  # both added and removed white pixels within the puzzle ROI
+  post_solve_auto_start_s: 10  # allow a reset; button starts can still happen immediately
+  start_retry_s: 3
+  completion_hold_s: 3
+  completion_check_interval_s: 0.5
+  quiet_before_check_s: 0.5
+
 dashboard:
   host: 127.0.0.1        # local-only by default; use an SSH tunnel from Windows
   port: 8000
   jpeg_quality: 80       # live stream only; frames are not saved
 
 completion:
-  reference_image: data/reference/t_puzzle_complete.jpg
-  reference_mask: data/reference/t_puzzle_complete_mask.png
-  hsv_lower: [5, 45, 70]       # tan cardboard; calibrate from real labelled checks if needed
-  hsv_upper: [35, 255, 235]
+  # White puzzle on the fixed brown playing surface. Separate reference paths
+  # prevent the previous tan-puzzle mask from being reused with this HSV range.
+  reference_image: data/reference/t_puzzle_complete_white.jpg
+  reference_mask: data/reference/t_puzzle_complete_white_mask.png
+  hsv_lower: [0, 0, 180]
+  hsv_upper: [179, 45, 255]
   morphology_kernel: 5
   min_component_pixels: 2000
-  max_shape_score: 0.08         # cv2.matchShapes score; lower is more T-like
+  max_shape_score: 0.15         # cv2.matchShapes score; lower is more T-like
+  min_overlap: 0.85             # rotated outline overlap; minimum rotated silhouette overlap
   min_area_ratio: 0.82          # current largest piece area / solved-T area
   max_area_ratio: 1.18
 
 display:
-  # VERIFIED 15 Sep 2026: VCC is on 3.3 V. Never power this module from 5 V;
-  # its onboard pull-ups would feed that voltage into GPIO23/GPIO24.
-  enabled: true               # visually verified at 3.3 V on 15 Sep 2026
-  interface_confirmed: true   # VCC measured at 3.3 V; all-segments test passed
-  clk: 23                 # BCM23, physical pin 16
-  dio: 24                 # BCM24, physical pin 18
-  brightness: 2           # 0..7
-  scroll_step_s: 0.3
+  # 1.3-inch SH1106 OLED. I2C address 0x3C was observed on the deployed Pi.
+  # VCC=3.3 V, GND=GND, SDA=GPIO2/physical 3, SCL=GPIO3/physical 5.
+  enabled: true
+  interface_confirmed: true
+  type: sh1106
+  i2c_bus: 1
+  address: 0x3c
+  contrast: 127
+  flip: false
   notice_s: 2.4           # how long "NOT DONE"/"Err" flashes after a rejected stop press
 
 data:
-  dir: data              # relative to where main.py is run from (~/phase_1 on the Pi)
+  dir: data              # relative to the dashboard working directory
   csv: sessions.csv
   images_dir: images
-
-# Removed in rev 2 (kept for history): start_button: 5, stop_button: 6 — replaced
-# by limit_switch. main.py's session logic is being reworked to match the
-# confirmed sensor pins and the final limit-switch semantics.

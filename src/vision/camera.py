@@ -23,6 +23,7 @@ class CameraStream:
         self._stop_requested = threading.Event()
         self._lock = threading.Lock()
         self._jpeg = None
+        self._captured_at = None
         self._sequence = 0
         self._state = "stopped"
         self._message = "Camera capture is stopped"
@@ -79,6 +80,7 @@ class CameraStream:
                     self._jpeg = None
                 self._stop_requested.wait(0.2)
                 continue
+            captured_at = time.monotonic()
             ok, encoded = cv2.imencode(
                 ".jpg",
                 frame,
@@ -87,13 +89,18 @@ class CameraStream:
             if ok:
                 with self._lock:
                     self._jpeg = encoded.tobytes()
+                    self._captured_at = captured_at
                     self._sequence += 1
                     self._state = "connected"
                     self._message = "Live camera view"
 
-    def latest_jpeg(self) -> tuple[bytes | None, int]:
-        """Return the latest in-memory JPEG and its monotonically increasing id."""
+    def latest_jpeg(self, max_age_s: float | None = None) -> tuple[bytes | None, int]:
+        """Return the cached frame and ID, with an optional capture-age limit."""
         with self._lock:
+            if max_age_s is not None and (
+                self._captured_at is None or time.monotonic() - self._captured_at > max_age_s
+            ):
+                return None, self._sequence
             return self._jpeg, self._sequence
 
     def status(self) -> dict:

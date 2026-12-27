@@ -32,26 +32,31 @@ class DisplayFeedbackTests(unittest.TestCase):
                 if self.name != 'session-watchdog':
                     pending.append((self.target, self.args))
 
-        camera, verifier, logger, approach = Mock(), Mock(), Mock(), Mock()
+        camera, verifier, journal = Mock(), Mock(), Mock()
+        journal.begin.return_value = "test_0001"
         camera.latest_jpeg.return_value = (b'frame', 1)
-        verifier.check.return_value = {'state': 'incomplete'}
-        approach.snapshot.return_value = None
+        verifier.check.return_value = {'state': 'incomplete', 'candidates': 4}
         renderer = SessionDisplayRenderer()
         dashboard = self.dashboard
+        approach = dashboard.ApproachTracker({"approach_cm": 80, "approach_hold_s": 1, "approach_reset_s": 10})
         with patch.object(dashboard.threading, 'Thread', DeferredThread):
             with patch.object(dashboard.time, 'monotonic') as clock:
                 clock.return_value = 100
-                session = dashboard.StopwatchSession(camera, verifier, logger, approach, 300)
+                session = dashboard.StopwatchSession(camera, verifier, journal, approach, 300)
                 monitor = dashboard.HardwareMonitor.__new__(dashboard.HardwareMonitor)
                 monitor._lock = threading.Lock()
                 monitor._events = deque(maxlen=5)
                 monitor._on_switch_press = session.on_switch_press
+                monitor._on_handoff = session.on_handoff
+                monitor._can_handoff = session.can_handoff
+                monitor._handoff_hold_s = 2.0
+                monitor._pressed_at = None
 
                 def press_and_finish():
                     monitor._handle_switch_press()
+                    monitor._handle_switch_release()
                     target, args = pending.pop(0)
                     target(*args)
-                    monitor._record_switch_event('RELEASED')
 
                 press_and_finish()
                 self.assertEqual(session.status()['state'], 'running')
@@ -72,9 +77,9 @@ class DisplayFeedbackTests(unittest.TestCase):
                     self.assertEqual(renderer.render(status, check_time + 3)['mode'], 'timer')
 
                 self.assertTrue(monitor._events[-2].endswith('PRESSED'))
-                self.assertTrue(monitor._events[-1].endswith('RELEASED'))
+                self.assertIn('RELEASED', monitor._events[-1])
                 self.assertEqual(verifier.check.call_count, 3)
-                logger.append.assert_not_called()
+                journal.finish.assert_not_called()
 
 
 if __name__ == '__main__':
