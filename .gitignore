@@ -49,3 +49,27 @@ id_rsa*
 id_ed25519*
 .pytest_cache/
 .coverage
+
+# Reviewed original exhibit documents and artwork
+!/docs/architecture.pdf
+!/docs/current-system-flow.pdf
+!/docs/field/puzzle-rig-data-explained-one-page.pdf
+!/docs/field/puzzle-rig-edge-case-design-2026-11-26.pdf
+!/docs/field/puzzle-rig-phase1-review-2026-11-19.pdf
+!/docs/field/puzzle-rig-phase2-experiment-design.pdf
+!/docs/field/puzzle-rig-project-proposal-2026-11-09.pdf
+!/docs/field/puzzle-rig-project-proposal-2026-11-11.pdf
+!/docs/field/puzzle-rig-visitor-funnel-2026-11-05.pdf
+!/docs/field/puzzle-rig-visitor-instructions-20x40cm.pdf
+!/docs/field/visitor-instructions-board-v1.png
+!/docs/field/visitor-sensor-zones.pdf
+!/docs/t-puzzle-verify-algorithm.pdf
+
+# Page renders of the reviewed source PDFs
+!/docs/figures/interaction.png
+!/docs/figures/system.png
+!/docs/figures/storage.png
+!/docs/figures/results.png
+!/docs/figures/vision.png
+!/docs/figures/architecture-v3.png
+!/docs/figures/flow-v4.png
